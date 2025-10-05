@@ -1,0 +1,10 @@
+-- core tables
+create table if not exists users(id uuid primary key default gen_random_uuid(),email text unique not null,password_hash text,role text default 'admin',locale text default 'pt-BR',created_at timestamptz default now());
+create table if not exists brands(id uuid primary key default gen_random_uuid(),name text not null,created_at timestamptz default now());
+create table if not exists products(id uuid primary key default gen_random_uuid(),brand_id uuid references brands(id) on delete cascade,asin text,sku text,title text,unit_cost numeric,price numeric,created_at timestamptz default now());
+create table if not exists inventory_snapshots(id bigserial primary key,product_id uuid references products(id) on delete cascade,available int default 0,reserved int default 0,inbound int default 0,snapshot_date date default current_date);
+create table if not exists ads_metrics(id bigserial primary key,product_id uuid references products(id) on delete cascade,keyword text,clicks int default 0,spend numeric default 0,sales numeric default 0,orders int default 0,acos numeric,roas numeric,cpc numeric,metric_date date default current_date);
+create table if not exists rules(id uuid primary key default gen_random_uuid(),brand_id uuid references brands(id),name text,active boolean default true,test_days int default 5,early_exit_acos numeric,early_exit_roas numeric,min_clicks int default 10,created_at timestamptz default now());
+create table if not exists strategies(id uuid primary key default gen_random_uuid(),scope text,ref_id uuid,type text,params jsonb default '{{}}'::jsonb,created_at timestamptz default now());
+create table if not exists alerts(id bigserial primary key,product_id uuid references products(id),kind text,severity text,message text,created_at timestamptz default now());
+create table if not exists profits_daily(id bigserial primary key,product_id uuid references products(id),date date default current_date,revenue numeric default 0,amazon_fees numeric default 0,ads_spend numeric default 0,unit_cost numeric default 0,net_profit numeric default 0);
